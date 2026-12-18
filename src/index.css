@@ -1,0 +1,151 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-mono: "Public Sans", ui-monospace, monospace;
+
+  /* Cream + olive + charcoal / gray (no pink, no orange) */
+  --color-cream: #F3EBDD;
+  --color-cream-deep: #E6DCC8;
+  --color-paper: #FFFCF7;
+  --color-ink: #1C1914;
+  --color-olive: #4A5D23;
+  --color-olive-soft: #6B7F3A;
+  --color-muted: #6F685C;
+  --color-charcoal: #2A2620;
+  --color-gray: #8A8278;
+  --color-gray-soft: #B8B0A4;
+
+  --color-surface: #F3EBDD;
+  --color-surface-dim: #EBE2D2;
+  --color-surface-bright: #FFFCF7;
+  --color-border: #D4C8B4;
+  --color-accent: #1C1914;
+  --color-accent-soft: #5C574E;
+
+  /* Legacy aliases → olive / cream / charcoal */
+  --color-google-blue: #4A5D23;
+  --color-google-red: #2A2620;
+  --color-google-yellow: #8A8278;
+  --color-google-green: #4A5D23;
+  --color-orange: #4A5D23;
+  --color-orange-hot: #6B7F3A;
+  --color-blush: #4A5D23;
+  --color-blush-soft: #6B7F3A;
+  --color-blush-deep: #4A5D23;
+}
+
+@layer base {
+  body {
+    @apply bg-cream text-ink font-sans antialiased selection:bg-ink/15 selection:text-ink;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply rounded-sm bg-border;
+  }
+
+  .markdown-body {
+    @apply prose prose-sm max-w-none prose-headings:font-display prose-headings:text-ink prose-p:text-ink/80 prose-a:text-ink;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-border bg-paper shadow-[0_1px_0_rgba(28,25,20,0.04)];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-charcoal disabled:opacity-50;
+  }
+
+  .btn-olive {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-olive px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-olive-soft disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-cream-deep/70 hover:text-ink;
+  }
+
+  .btn-signout {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-paper px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-ink/5 hover:text-ink;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-cream-deep;
+  }
+
+  .auth-input {
+    @apply w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-ink;
+  }
+
+  /* Module pages — olive texture chrome */
+  .page-shell {
+    @apply mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8;
+  }
+
+  .page-header {
+    @apply mb-8 flex items-center gap-4;
+  }
+
+  .page-icon {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-olive/10 text-olive ring-1 ring-olive/15;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-border bg-paper px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-olive focus:ring-2 focus:ring-olive/15;
+  }
+
+  .chip {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-paper px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:border-olive/40 hover:bg-olive/5 hover:text-ink;
+  }
+
+  .chip-active {
+    @apply border-olive/40 bg-olive/10 font-semibold text-olive hover:border-olive/50 hover:bg-olive/15 hover:text-olive;
+  }
+
+  .panel-olive {
+    @apply rounded-xl border border-olive/20 bg-[linear-gradient(165deg,#FFFCF7_0%,#F3EBDD_55%,#EBE6D6_100%)] shadow-[0_1px_0_rgba(74,93,35,0.06)];
+  }
+
+  .dropzone {
+    @apply relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-cream-deep/40 transition-colors hover:border-olive/45 hover:bg-olive/[0.04];
+  }
+
+  .dropzone-active {
+    @apply border-olive/50 bg-olive/[0.06];
+  }
+
+  .chat-shell {
+    @apply flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-olive/30 bg-paper shadow-[0_1px_0_rgba(74,93,35,0.06)];
+  }
+
+  .output-typed {
+    @apply font-mono text-[13px] leading-relaxed text-ink/90 sm:text-sm;
+  }
+
+  .output-typed h1,
+  .output-typed h2,
+  .output-typed h3 {
+    @apply font-sans font-semibold tracking-tight text-ink;
+  }
+
+  .typing-cursor::after {
+    content: "▋";
+    @apply ml-0.5 inline-block animate-pulse text-olive;
+  }
+}
