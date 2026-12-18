@@ -76,6 +76,20 @@ Open http://localhost:3000/ and sign in with Google.
 
 Vite exposes `FIREBASE_*` to the browser via `import.meta.env` (same file as `GEMINI_API_KEY`).
 
-## After GitHub deploy
+## After Vercel / GitHub deploy
 
-Add your production domain (for example `your-app.vercel.app`) under Firebase **Authorized domains**, and set the same `FIREBASE_*` values in the host’s environment variables.
+Login fails with `auth/unauthorized-domain` until your live site is allowed in Firebase.
+
+1. Open [Firebase Console](https://console.firebase.google.com/) → your project  
+2. **Authentication** → **Settings** → **Authorized domains**  
+3. Click **Add domain**  
+4. Enter your Vercel host **without** `https://`, for example:  
+   `nexus-ai-dashboard-liart.vercel.app`  
+5. Save, wait a few seconds, then refresh the site and try Google login again  
+
+Also keep these domains listed if you use them:
+
+- `localhost` (local `npm run dev`)
+- your custom domain later (if you add one on Vercel)
+
+Set the same `FIREBASE_*` and `GEMINI_API_KEY` values in the Vercel project **Environment Variables**, then redeploy if you change them.

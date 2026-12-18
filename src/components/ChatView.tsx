@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import ReactMarkdown from 'react-markdown';
 import {
   MessageCircle,
@@ -40,13 +39,11 @@ import {
 } from 'firebase/firestore';
 
 import { assertGeminiConfigured, handleAIError } from '../lib/aiUtils';
-import { getGeminiApiKey } from '../lib/env';
+import { aiStream } from '../lib/aiClient';
 import { isAbortError, useAbortableRequest } from '../lib/abortUtils';
 import { toast } from 'sonner';
 import { CopyOutputButton } from './CopyOutputButton';
 import { AppDialog } from './AppDialog';
-
-const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
 
 interface Message {
   role: 'user' | 'assistant';
@@ -369,7 +366,7 @@ export function ChatView() {
 
   const handleSend = async () => {
     if ((!input.trim() && attachments.length === 0) || isLoading || isGenerating || !user) return;
-    if (!assertGeminiConfigured()) return;
+    if (!(await assertGeminiConfigured())) return;
 
     let activeThreadId = currentThreadId;
     if (!activeThreadId) {
@@ -438,21 +435,15 @@ export function ChatView() {
         setIsGenerating(true);
       }
 
-      const responseStream = await ai.models.generateContentStream({
-        model: "gemini-3-flash-preview",
-        contents: [
-          ...history,
-          { role: 'user', parts: parts }
-        ],
-        config: {
-          abortSignal: controller.signal,
-        },
-      });
-
       let fullResponse = '';
-      for await (const chunk of responseStream) {
+      for await (const textChunk of aiStream(
+        {
+          model: 'gemini-3-flash-preview',
+          contents: [...history, { role: 'user', parts }],
+        },
+        controller.signal
+      )) {
         if (controller.signal.aborted || !isMounted()) return;
-        const textChunk = chunk.text;
         if (textChunk) {
           fullResponse += textChunk;
           if (isMounted()) setStreamingContent(fullResponse);

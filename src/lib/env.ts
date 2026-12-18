@@ -20,6 +20,7 @@ export function readEnv(name: string): string {
   return '';
 }
 
+/** @deprecated Gemini keys must stay on the server. Use /api/ai/* instead. */
 export function getGeminiApiKey(): string {
-  return readEnv('GEMINI_API_KEY');
+  return '';
 }

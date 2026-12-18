@@ -75,7 +75,7 @@ Copy names from `.env.example`. **Do not put real keys in Git.**
 
 | Variable | Needed? | What it is for |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Yes | AI chat, vision, speech, and tools |
+| `GEMINI_API_KEY` | Yes | Server-only key for AI chat, vision, speech, and tools (never exposed in the browser) |
 | `FIREBASE_API_KEY` | Yes | Firebase web app |
 | `FIREBASE_AUTH_DOMAIN` | Yes | Auth domain (e.g. `your-project.firebaseapp.com`) |
 | `FIREBASE_PROJECT_ID` | Yes | Firebase project id |
@@ -138,9 +138,15 @@ vercel
 
 Follow the prompts, then set the same environment variables in the Vercel project settings and redeploy.
 
-The file `vercel.json` is already set for a Vite SPA build.
+The file `vercel.json` is set for a Vite frontend plus `/api` serverless routes.  
+`GEMINI_API_KEY` stays on the server (`/api/ai/*`) so it is not shipped in browser JavaScript.
 
-**Note:** Keys set in Vercel are baked into the frontend build for this app. Restrict your Gemini API key in Google AI Studio / Cloud and keep Firebase rules strict.
+### If you see “API key was reported as leaked”
+
+1. Create a **new** key in [Google AI Studio](https://aistudio.google.com/apikey) (the old one is blocked).
+2. Put the new key in **Vercel → Project → Settings → Environment Variables** as `GEMINI_API_KEY` (and in local `.env`).
+3. Redeploy the site.
+4. Do **not** paste the key into frontend code or commit it to Git.
 
 ---
 

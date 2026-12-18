@@ -1,4 +1,9 @@
 # =========================
+# Nested / accidental copies
+# =========================
+Nexus_AI_Dashboard/
+
+# =========================
 # Dependencies
 # =========================
 node_modules/

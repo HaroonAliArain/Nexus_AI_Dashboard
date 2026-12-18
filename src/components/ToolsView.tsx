@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai';
 import { Code, FileText, Lightbulb, Play, Square } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
@@ -9,11 +8,9 @@ import { useAuth } from './AuthProvider';
 import { db, handleFirestoreError } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { assertGeminiConfigured, handleAIError } from '../lib/aiUtils';
-import { getGeminiApiKey } from '../lib/env';
+import { aiGenerate } from '../lib/aiClient';
 import { isAbortError, useAbortableRequest } from '../lib/abortUtils';
 import { CopyOutputButton } from './CopyOutputButton';
-
-const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
 
 type ToolType = 'summarize' | 'code' | 'ideas';
 
@@ -37,7 +34,7 @@ export function ToolsView() {
 
   const runTool = async () => {
     if (!input.trim() || !user) return;
-    if (!assertGeminiConfigured()) return;
+    if (!(await assertGeminiConfigured())) return;
 
     const tool = activeTool;
     const promptInput = drafts[tool];
@@ -55,13 +52,13 @@ export function ToolsView() {
         prompt = `Brainstorm at least 10 creative ideas. Number them and keep each idea to one or two clear sentences:\n\n${promptInput}`;
       }
 
-      const result = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
-        contents: { parts: [{ text: prompt }] },
-        config: {
-          abortSignal: controller.signal,
+      const result = await aiGenerate(
+        {
+          model: 'gemini-3-flash-preview',
+          contents: { parts: [{ text: prompt }] },
         },
-      });
+        controller.signal
+      );
 
       if (controller.signal.aborted || !isMounted()) return;
 
@@ -225,23 +222,17 @@ export function ToolsView() {
                       ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1.5 pl-5">{children}</ol>,
                       li: ({ children }) => <li className="pl-1">{children}</li>,
                       strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
-                      code(props) {
-                        const { children, className, ...rest } = props;
+                      code({ children, className }) {
                         const block = className?.includes('language-');
                         if (block) {
                           return (
                             <pre className="my-3 overflow-x-auto rounded-lg border border-olive/25 bg-charcoal p-3 text-cream/90">
-                              <code className={cn('font-mono text-[12px]', className)} {...rest}>
-                                {children}
-                              </code>
+                              <code className={cn('font-mono text-[12px]', className)}>{children}</code>
                             </pre>
                           );
                         }
                         return (
-                          <code
-                            className="rounded border border-olive/20 bg-olive/10 px-1.5 py-0.5 text-olive"
-                            {...rest}
-                          >
+                          <code className="rounded border border-olive/20 bg-olive/10 px-1.5 py-0.5 text-olive">
                             {children}
                           </code>
                         );

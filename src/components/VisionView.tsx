@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai';
 import { Camera, Image as ImageIcon, RefreshCw, Square, Upload, X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
@@ -9,12 +8,10 @@ import { db, handleFirestoreError } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from './AuthProvider';
 import { assertGeminiConfigured, handleAIError } from '../lib/aiUtils';
-import { getGeminiApiKey } from '../lib/env';
+import { aiGenerate } from '../lib/aiClient';
 import { isAbortError, useAbortableRequest } from '../lib/abortUtils';
 import { toast } from 'sonner';
 import { CopyOutputButton } from './CopyOutputButton';
-
-const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
 
 export function VisionView() {
   const { user } = useAuth();
@@ -57,7 +54,7 @@ export function VisionView() {
 
   const analyzeImage = async () => {
     if (!image || !user) return;
-    if (!assertGeminiConfigured()) return;
+    if (!(await assertGeminiConfigured())) return;
     const controller = beginRequest();
     setIsAnalyzing(true);
     setAnalysis(null);
@@ -65,20 +62,20 @@ export function VisionView() {
     try {
       const mimeType = image.split(';')[0].split(':')[1];
       const base64Data = image.split(',')[1];
-      const result = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
-        contents: {
-          parts: [
-            {
-              text: 'Analyze this image in detail. Structure the answer with clear headings and short paragraphs: 1. Scene summary. 2. Key objects. 3. Creative or developer insights.',
-            },
-            { inlineData: { data: base64Data, mimeType: mimeType } },
-          ],
+      const result = await aiGenerate(
+        {
+          model: 'gemini-3-flash-preview',
+          contents: {
+            parts: [
+              {
+                text: 'Analyze this image in detail. Structure the answer with clear headings and short paragraphs: 1. Scene summary. 2. Key objects. 3. Creative or developer insights.',
+              },
+              { inlineData: { data: base64Data, mimeType: mimeType } },
+            ],
+          },
         },
-        config: {
-          abortSignal: controller.signal,
-        },
-      });
+        controller.signal
+      );
 
       if (controller.signal.aborted || !isMounted()) return;
 

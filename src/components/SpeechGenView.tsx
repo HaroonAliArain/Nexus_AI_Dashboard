@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Mic2, Play, Download, Loader2, Volume2, Settings2, Square } from 'lucide-react';
-import { GoogleGenAI, Modality } from '@google/genai';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 
@@ -8,7 +7,7 @@ import { useAuth } from './AuthProvider';
 import { db, handleFirestoreError } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { assertGeminiConfigured, handleAIError } from '../lib/aiUtils';
-import { getGeminiApiKey } from '../lib/env';
+import { aiGenerate } from '../lib/aiClient';
 import { isAbortError, useAbortableRequest } from '../lib/abortUtils';
 import {
   SPEECH_MAX_CHARS,
@@ -59,7 +58,7 @@ export function SpeechGenView() {
 
   const handleGenerate = async () => {
     if (!text.trim() || !user) return;
-    if (!assertGeminiConfigured()) return;
+    if (!(await assertGeminiConfigured())) return;
 
     const script = text.trim();
     const chunks = splitSpeechScript(script);
@@ -74,7 +73,6 @@ export function SpeechGenView() {
     }
 
     try {
-      const ai = new GoogleGenAI({ apiKey: getGeminiApiKey() });
       const pcmParts: Uint8Array[] = [];
 
       for (let i = 0; i < chunks.length; i++) {
@@ -82,23 +80,18 @@ export function SpeechGenView() {
         if (isMounted()) setProgress({ current: i + 1, total: chunks.length });
 
         const prompt = `Say ${mood.toLowerCase()}: ${chunks[i]}`;
-        const response = await ai.models.generateContent({
-          model: 'gemini-3.1-flash-tts-preview',
-          contents: [{ parts: [{ text: prompt }] }],
-          config: {
-            abortSignal: controller.signal,
-            responseModalities: [Modality.AUDIO],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: selectedVoice },
-              },
-            },
+        const response = await aiGenerate(
+          {
+            model: 'gemini-3.1-flash-tts-preview',
+            contents: [{ parts: [{ text: prompt }] }],
+            speech: { voiceName: selectedVoice },
           },
-        });
+          controller.signal
+        );
 
         if (controller.signal.aborted || !isMounted()) return;
 
-        const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+        const base64Audio = response.audioBase64;
         if (!base64Audio) {
           toast.error('No audio returned', {
             description: 'Nexus AI skipped a speech part. Try a shorter script.',

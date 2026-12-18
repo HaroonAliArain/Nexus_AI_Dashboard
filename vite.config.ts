@@ -9,10 +9,9 @@ export default defineConfig(({mode}) => {
 
   return {
     plugins: [react(), tailwindcss()],
-    // Expose FIREBASE_/GEMINI_/APP_ to the browser as import.meta.env.*
-    envPrefix: ['VITE_', 'FIREBASE_', 'GEMINI_', 'APP_'],
+    // Firebase web config is public by design. GEMINI_API_KEY stays server-only.
+    envPrefix: ['VITE_', 'FIREBASE_', 'APP_'],
     define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY || ''),
       'process.env.FIREBASE_API_KEY': JSON.stringify(env.FIREBASE_API_KEY || ''),
       'process.env.FIREBASE_AUTH_DOMAIN': JSON.stringify(env.FIREBASE_AUTH_DOMAIN || ''),
       'process.env.FIREBASE_PROJECT_ID': JSON.stringify(env.FIREBASE_PROJECT_ID || ''),
